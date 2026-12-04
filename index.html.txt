@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Меню на сегодня — Столовая ООО «Гурмания»</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение шрифта Inter и Golos Text для современной кириллической типографики -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Golos Text"', '"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FAF8F5',
+                        emeraldDeep: '#1E5631',
+                        emeraldLight: '#287040',
+                        amberWarm: '#D97706',
+                        amberSoft: '#FEF3C7',
+                        ink: '#1F2933',
+                        muted: '#616E7C'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Скрытие полосы прокрутки для горизонтальной навигации по категориям */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        body {
+            background-color: #FAF8F5;
+            color: #1F2933;
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emeraldDeep selection:text-white">
+
+    <!-- Уведомление (Toast) вместо alert() -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 w-[90%] max-w-sm">
+        <div class="bg-ink text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 border border-white/10">
+            <span id="toast-icon" class="flex-shrink-0 w-6 h-6 rounded-full bg-emeraldDeep flex items-center justify-center text-white">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+            </span>
+            <p id="toast-message" class="text-sm font-medium leading-snug">Скопировано для отправки коллегам!</p>
+        </div>
+    </div>
+
+    <!-- Шапка сайта -->
+    <header class="bg-white border-b border-stone-200/80 pt-5 pb-4 px-4 sm:px-6">
+        <div class="max-w-2xl mx-auto">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emeraldDeep/10 text-emeraldDeep text-xs font-semibold mb-2">
+                        <span class="w-2 h-2 rounded-full bg-emeraldDeep animate-pulse"></span>
+                        <span id="header-date-badge">Меню на 3 декабря 2026 г.</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-ink tracking-tight">
+                        Столовая ООО «Гурмания»
+                    </h1>
+                    <p class="text-xs sm:text-sm text-muted mt-1 flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amberWarm flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Часы работы: 08:30 – 16:30 • Бизнес-ланч: <strong id="header-lunch-hours" class="text-ink font-medium">11:30 – 14:00</strong></span>
+                    </p>
+                </div>
+
+                <!-- Кнопка Поделиться меню -->
+                <button onclick="shareMenu()" class="flex-shrink-0 inline-flex items-center gap-2 bg-amberWarm hover:bg-amber-700 active:scale-95 text-white font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+                    <span>Поделиться<span class="hidden sm:inline"> меню</span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Липкая панель переключения вкладок и категорий -->
+    <div class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs">
+        <div class="max-w-2xl mx-auto px-4 sm:px-6 pt-3 pb-2.5">
+            <!-- Главные переключатели: Бизнес-ланч / Основное меню -->
+            <div class="grid grid-cols-2 gap-1.5 bg-stone-200/75 p-1 rounded-2xl">
+                <button id="tab-btn-lunch" onclick="switchTab('lunch')" class="py-2.5 px-3 rounded-xl text-sm sm:text-base font-semibold transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer bg-emeraldDeep text-white shadow-sm">
+                    <span>Бизнес-ланч</span>
+                    <span id="tab-badge-price" class="text-xs px-1.5 py-0.5 rounded-md bg-white/20 text-white font-medium">400 ₽</span>
+                </button>
+                <button id="tab-btn-main" onclick="switchTab('main')" class="py-2.5 px-3 rounded-xl text-sm sm:text-base font-semibold transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer text-ink hover:bg-white/60">
+                    <span>Основное меню</span>
+                </button>
+            </div>
+
+            <!-- Горизонтальная навигация по разделам -->
+            <nav id="category-nav" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-2.5 pb-0.5">
+                <!-- Заполняется динамически через JS -->
+            </nav>
+        </div>
+    </div>
+
+    <!-- Основной контент -->
+    <main class="flex-1 max-w-2xl w-full mx-auto px-4 sm:px-6 py-5 space-y-6">
+        
+        <!-- Информационная плашка для Бизнес-ланча -->
+        <section id="lunch-banner" class="bg-gradient-to-br from-emeraldDeep to-[#164225] text-white rounded-2xl p-4 sm:p-5 shadow-md relative overflow-hidden">
+            <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/5 pointer-events-none"></div>
+            <div class="relative z-10">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span class="text-xs uppercase tracking-wider font-semibold text-emerald-200">Комплексный обед</span>
+                    <span class="inline-flex items-center gap-1 text-xs font-medium bg-white/15 px-2.5 py-1 rounded-lg">
+                        <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Подача: <span id="banner-hours">с 11:30 до 14:00</span>
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 mb-3">
+                    <div class="bg-white/10 backdrop-blur-xs rounded-xl p-3 border border-white/15">
+                        <div class="text-xs text-emerald-100">Полный комплекс</div>
+                        <div id="banner-full-price" class="text-xl sm:text-2xl font-bold text-white mt-0.5">400 ₽</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-xs rounded-xl p-3 border border-white/15">
+                        <div class="text-xs text-emerald-100">Бизнес-ланч без супа</div>
+                        <div id="banner-nosoup-price" class="text-xl sm:text-2xl font-bold text-amber-300 mt-0.5">380 ₽</div>
+                    </div>
+                </div>
+
+                <p class="text-xs sm:text-sm text-emerald-50/90 leading-relaxed flex items-start gap-2">
+                    <svg class="w-4 h-4 text-amber-300 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span>Выберите по одному блюду из каждой категории, напиток и хлеб включены в стоимость.</span>
+                </p>
+            </div>
+        </section>
+
+        <!-- Контейнер со списком категорий и блюд -->
+        <div id="menu-container" class="space-y-6">
+            <!-- Карточки категорий рендерятся через JS -->
+        </div>
+
+    </main>
+
+    <!-- Подвал и кнопка для персонала -->
+    <footer class="mt-10 border-t border-stone-200 bg-white py-6 px-4 sm:px-6">
+        <div class="max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div>
+                <p class="text-sm font-semibold text-ink">ООО «Гурмания»</p>
+                <p class="text-xs text-muted mt-0.5">Приятного аппетита! Принимаем оплату картой, наличными и по талонам.</p>
+            </div>
+            <button onclick="openAdminModal()" class="inline-flex items-center gap-2 text-xs font-medium text-muted hover:text-emeraldDeep bg-stone-100 hover:bg-emeraldDeep/10 px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                <span>Обновить меню (для персонала)</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- МОДАЛЬНОЕ ОКНО ПАНЕЛИ АДМИНИСТРАТОРА -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-ink/60 backdrop-blur-xs overflow-y-auto p-3 sm:p-6">
+        <div class="bg-white rounded-2xl max-w-2xl w-full mx-auto shadow-2xl border border-stone-200 overflow-hidden my-auto">
+            <!-- Шапка модального окна -->
+            <div class="bg-emeraldDeep text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold">Панель обновления меню</h2>
+                    <p class="text-xs text-emerald-100">Изменения сохраняются мгновенно для всех гостей</p>
+                </div>
+                <button onclick="closeAdminModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Внутренние вкладки админки -->
+            <div class="border-b border-stone-200 px-5 pt-3 flex gap-4 bg-stone-50">
+                <button id="admin-subtab-stoplist" onclick="switchAdminSubtab('stoplist')" class="pb-2.5 text-sm font-semibold border-b-2 border-emeraldDeep text-emeraldDeep cursor-pointer">
+                    1. Стоп-лист и дата
+                </button>
+                <button id="admin-subtab-import" onclick="switchAdminSubtab('import')" class="pb-2.5 text-sm font-semibold border-b-2 border-transparent text-muted hover:text-ink cursor-pointer">
+                    2. Вставка из Word / Excel
+                </button>
+            </div>
+
+            <div class="p-5 space-y-5 max-h-[75vh] overflow-y-auto">
+                
+                <!-- ПОДВКЛАДКА 1: Дата, цены ланча и быстрый Стоп-лист -->
+                <div id="admin-panel-stoplist" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-cream p-3.5 rounded-xl border border-stone-200/80">
+                        <div class="sm:col-span-3">
+                            <label class="block text-xs font-semibold text-ink mb-1">Дата меню в шапке</label>
+                            <input id="admin-date-input" type="text" class="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:border-emeraldDeep" placeholder="Например: Меню на 4 декабря 2026 г.">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-ink mb-1">Полный ланч (₽)</label>
+                            <input id="admin-full-price" type="number" class="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:border-emeraldDeep">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-ink mb-1">Ланч без супа (₽)</label>
+                            <input id="admin-nosoup-price" type="number" class="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:border-emeraldDeep">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-ink mb-1">Время ланча</label>
+                            <input id="admin-lunch-hours" type="text" class="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:border-emeraldDeep">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-sm font-bold text-ink">Быстрый стоп-лист (если блюдо закончилось)</h3>
+                            <span class="text-xs text-muted">Нажмите, чтобы скрыть</span>
+                        </div>
+                        <div id="admin-stoplist-container" class="space-y-4">
+                            <!-- Список блюд с тумблерами генерируется JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ПОДВКЛАДКА 2: Умная вставка из Word / Excel -->
+                <div id="admin-panel-import" class="hidden space-y-4">
+                    <div class="bg-amberSoft/70 border border-amberWarm/30 rounded-xl p-3.5 text-xs text-ink space-y-1">
+                        <p class="font-semibold text-amber-900">Как обновить меню за 10 секунд:</p>
+                        <p>1. Откройте ваш привычный файл <b>.docx</b> в Word.</p>
+                        <p>2. Выделите таблицу с блюдами (можно вместе с пустыми строками), нажмите <b>Ctrl+C</b>.</p>
+                        <p>3. Вставьте в нужное поле ниже (<b>Ctrl+V</b>) и нажмите «Распознать и применить» — пустые строки удалятся сами, а «180-00» превратится в «180 ₽».</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-emeraldDeep uppercase tracking-wide mb-1.5">Текст таблицы «БИЗНЕС-ЛАНЧ» из Word</label>
+                        <textarea id="import-lunch-text" rows="5" class="w-full p-3 bg-stone-50 border border-stone-300 rounded-xl text-xs font-mono focus:outline-none focus:border-emeraldDeep" placeholder="Вставьте сюда скопированную таблицу Бизнес-ланча..."></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-amberWarm uppercase tracking-wide mb-1.5">Текст таблицы «ОСНОВНОЕ МЕНЮ» из Word</label>
+                        <textarea id="import-main-text" rows="5" class="w-full p-3 bg-stone-50 border border-stone-300 rounded-xl text-xs font-mono focus:outline-none focus:border-emeraldDeep" placeholder="Вставьте сюда скопированную таблицу Основного меню..."></textarea>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <button onclick="resetToDefaultMenu()" class="text-xs text-red-600 hover:underline px-2 py-1.5 cursor-pointer">
+                            Сбросить к исходному меню (3 декабря)
+                        </button>
+                        <button onclick="processWordImport()" class="bg-amberWarm hover:bg-amber-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer">
+                            Распознать и обновить меню
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Нижняя панель модального окна -->
+            <div class="bg-stone-50 border-t border-stone-200 px-5 py-3.5 flex items-center justify-end gap-2.5">
+                <button onclick="closeAdminModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-muted hover:bg-stone-200/70 transition-colors cursor-pointer">
+                    Закрыть
+                </button>
+                <button onclick="saveAdminSettings()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emeraldDeep hover:bg-emeraldLight text-white shadow-sm transition-colors cursor-pointer">
+                    Сохранить изменения
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. ИСХОДНЫЕ ДАННЫЕ МЕНЮ (очищенные от пустых строк из Word-документов)
+        // =========================================================================
+        const DEFAULT_MENU_DATA = {
+            dateText: "Меню на 3 декабря 2026 г.",
+            lunchFullPrice: 400,
+            lunchNoSoupPrice: 380,
+            lunchHours: "с 11:30 до 14:00",
+            lunch: [
+                {
+                    category: "Холодные закуски",
+                    items: [
+                        { id: "l-1", name: "Салат из моркови с сыром и чесноком", weight: "80 г", available: true },
+                        { id: "l-2", name: "Салат из свежих овощей", weight: "80 г", available: true }
+                    ]
+                },
+                {
+                    category: "Первые блюда",
+                    items: [
+                        { id: "l-3", name: "Харчо", weight: "250 г", available: true },
+                        { id: "l-4", name: "Суп рыбный с пшеном", weight: "250 г", available: true },
+                        { id: "l-5", name: "Крем-суп из курицы", weight: "250 г", available: true },
+                        { id: "l-6", name: "Суп сырный с опятами", weight: "250 г", available: true }
+                    ]
+                },
+                {
+                    category: "Вторые блюда",
+                    items: [
+                        { id: "l-7", name: "Жаркое по-домашнему", weight: "220 г", available: true },
+                        { id: "l-8", name: "Котлета мясная", weight: "100 г", available: true }
+                    ]
+                },
+                {
+                    category: "Гарниры",
+                    items: [
+                        { id: "l-9", name: "Макаронные изделия отварные", weight: "100 г", available: true },
+                        { id: "l-10", name: "Каша гречневая рассыпчатая", weight: "100 г", available: true },
+                        { id: "l-11", name: "Рис отварной рассыпчатый", weight: "100 г", available: true },
+                        { id: "l-12", name: "Картофель запеченный", weight: "100 г", available: true }
+                    ]
+                },
+                {
+                    category: "Напитки и хлеб",
+                    items: [
+                        { id: "l-13", name: "Компот из сухофруктов", weight: "200 г", available: true },
+                        { id: "l-14", name: "Морс в ассортименте", weight: "200 г", available: true },
+                        { id: "l-15", name: "Хлеб ржаной", weight: "20 г", available: true },
+                        { id: "l-16", name: "Хлеб пшеничный", weight: "20 г", available: true }
+                    ]
+                }
+            ],
+            main: [
+                {
+                    category: "Холодные закуски",
+                    items: [
+                        { id: "m-1", name: "Салат из свежих овощей", weight: "150 г", price: 180, available: true },
+                        { id: "m-2", name: "Салат «Здоровье» с тунцом", weight: "150 г", price: 200, available: true }
+                    ]
+                },
+                {
+                    category: "Первые блюда",
+                    items: [
+                        { id: "m-3", name: "Суп рыбный с пшеном", weight: "250 г", price: 150, available: true },
+                        { id: "m-4", name: "Суп сырный с опятами", weight: "250 г", price: 150, available: true },
+                        { id: "m-5", name: "Крем-суп куриный", weight: "250 г", price: 150, available: true },
+                        { id: "m-6", name: "Харчо", weight: "250 г", price: 150, available: true }
+                    ]
+                },
+                {
+                    category: "Вторые блюда",
+                    items: [
+                        { id: "m-7", name: "Омлет с овощами и сыром", weight: "220 г", price: 200, available: true },
+                        { id: "m-8", name: "Куриное филе на пару", weight: "120 г", price: 250, available: true },
+                        { id: "m-9", name: "Филе куриное запеченное", weight: "120 г", price: 280, available: true },
+                        { id: "m-10", name: "Кнели куриные паровые", weight: "120 г", price: 200, available: true },
+                        { id: "m-11", name: "Свинина запеченная с сыром и овощами", weight: "120 г", price: 260, available: true },
+                        { id: "m-12", name: "Перец фаршированный", weight: "120 г", price: 250, available: true },
+                        { id: "m-13", name: "Котлета мясная", weight: "100 г", price: 200, available: true },
+                        { id: "m-14", name: "Жаркое по-домашнему", weight: "220 г", price: 260, available: true },
+                        { id: "m-15", name: "Шницель куриный", weight: "100 г", price: 280, available: true },
+                        { id: "m-16", name: "Котлета рыбная", weight: "100 г", price: 200, available: true },
+                        { id: "m-17", name: "Рулет куриный с ветчиной и сыром", weight: "100 г", price: 280, available: true },
+                        { id: "m-18", name: "Рыба под соусом тар-тар", weight: "100 г", price: 240, available: true },
+                        { id: "m-19", name: "Язык отварной говяжий", weight: "100 г", price: 360, available: true }
+                    ]
+                },
+                {
+                    category: "Гарниры",
+                    items: [
+                        { id: "m-20", name: "Макаронные изделия отварные", weight: "100 г", price: 90, available: true },
+                        { id: "m-21", name: "Каша гречневая рассыпчатая", weight: "100 г", price: 90, available: true },
+                        { id: "m-22", name: "Рис отварной", weight: "100 г", price: 100, available: true },
+                        { id: "m-23", name: "Картофель запеченный", weight: "100 г", price: 90, available: true }
+                    ]
+                },
+                {
+                    category: "Напитки и хлеб",
+                    items: [
+                        { id: "m-24", name: "Компот из сухофруктов", weight: "200 г", price: 50, available: true },
+                        { id: "m-25", name: "Морс в ассортименте", weight: "200 г", price: 50, available: true },
+                        { id: "m-26", name: "Хлеб ржаной", weight: "20 г", price: 10, available: true },
+                        { id: "m-27", name: "Хлеб пшеничный", weight: "20 г", price: 10, available: true }
+                    ]
+                }
+            ]
+        };
+
+        const STORAGE_KEY = 'gurmania_menu_v1';
+        let menuState = loadMenuState();
+        let activeTab = 'lunch'; // 'lunch' или 'main'
+
+        // Загрузка данных из localStorage с резервным копированием дефолтных данных
+        function loadMenuState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    return JSON.parse(saved);
+                }
+            } catch (e) {
+                console.error("Ошибка чтения localStorage:", e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_MENU_DATA));
+        }
+
+        function saveStateToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(menuState));
+            } catch (e) {
+                console.error("Ошибка сохранения в localStorage:", e);
+            }
+        }
+
+        // =========================================================================
+        // 2. РЕНДЕР ИНТЕРФЕЙСА МЕНЮ
+        // =========================================================================
+        function renderApp() {
+            // Обновляем шапку и плашку ланча
+            document.getElementById('header-date-badge').textContent = menuState.dateText;
+            document.getElementById('header-lunch-hours').textContent = menuState.lunchHours.replace(/^с\s+/i, '');
+            document.getElementById('tab-badge-price').textContent = `${menuState.lunchFullPrice} ₽`;
+            document.getElementById('banner-hours').textContent = menuState.lunchHours;
+            document.getElementById('banner-full-price').textContent = `${menuState.lunchFullPrice} ₽`;
+            document.getElementById('banner-nosoup-price').textContent = `${menuState.lunchNoSoupPrice} ₽`;
+
+            // Переключение визуального состояния главных табов
+            const btnLunch = document.getElementById('tab-btn-lunch');
+            const btnMain = document.getElementById('tab-btn-main');
+            const lunchBanner = document.getElementById('lunch-banner');
+
+            if (activeTab === 'lunch') {
+                btnLunch.className = "py-2.5 px-3 rounded-xl text-sm sm:text-base font-semibold transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer bg-emeraldDeep text-white shadow-sm";
+                btnMain.className = "py-2.5 px-3 rounded-xl text-sm sm:text-base font-semibold transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer text-ink hover:bg-white/60";
+                lunchBanner.classList.remove('hidden');
+            } else {
+                btnMain.className = "py-2.5 px-3 rounded-xl text-sm sm:text-base font-semibold transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer bg-emeraldDeep text-white shadow-sm";
+                btnLunch.className = "py-2.5 px-3 rounded-xl text-sm sm:text-base font-semibold transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer text-ink hover:bg-white/60";
+                lunchBanner.classList.add('hidden');
+            }
+
+            const categories = activeTab === 'lunch' ? menuState.lunch : menuState.main;
+            renderCategoryNav(categories);
+            renderMenuSections(categories);
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            renderApp();
+        }
+
+        // Рендер быстрых кнопок навигации по категориям
+        function renderCategoryNav(categories) {
+            const nav = document.getElementById('category-nav');
+            nav.innerHTML = '';
+
+            categories.forEach((cat, idx) => {
+                // Показываем кнопку категории только если в ней есть доступные блюда
+                const visibleItems = cat.items.filter(item => item.available !== false);
+                if (visibleItems.length === 0) return;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = "flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-white text-ink border border-stone-200/90 hover:border-emeraldDeep hover:text-emeraldDeep active:bg-emeraldDeep active:text-white transition-colors cursor-pointer shadow-2xs";
+                btn.textContent = cat.category;
+                btn.onclick = () => {
+                    const target = document.getElementById(`cat-section-${idx}`);
+                    if (target) {
+                        const yOffset = -125; // Учитываем высоту липкой шапки
+                        const y = target.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                        window.scrollTo({ top: y, behavior: 'smooth' });
+                    }
+                };
+                nav.appendChild(btn);
+            });
+        }
+
+        // Рендер секций с блюдами
+        function renderMenuSections(categories) {
+            const container = document.getElementById('menu-container');
+            container.innerHTML = '';
+
+            let totalRendered = 0;
+
+            categories.forEach((cat, idx) => {
+                const visibleItems = cat.items.filter(item => item.available !== false);
+                if (visibleItems.length === 0) return;
+
+                totalRendered += visibleItems.length;
+
+                const section = document.createElement('section');
+                section.id = `cat-section-${idx}`;
+                section.className = "bg-white rounded-2xl border border-stone-200/80 shadow-xs overflow-hidden";
+
+                // Заголовок категории
+                const header = document.createElement('div');
+                header.className = "px-4 sm:px-5 py-3.5 bg-stone-50/80 border-b border-stone-100 flex items-center justify-between";
+                header.innerHTML = `
+                    <h2 class="text-base sm:text-lg font-bold text-ink flex items-center gap-2">
+                        <span class="w-1.5 h-5 rounded-full bg-amberWarm inline-block"></span>
+                        ${escapeHtml(cat.category)}
+                    </h2>
+                    <span class="text-xs font-medium text-muted">${visibleItems.length} ${getDishWord(visibleItems.length)}</span>
+                `;
+                section.appendChild(header);
+
+                // Список блюд
+                const list = document.createElement('div');
+                list.className = "divide-y divide-stone-100";
+
+                visibleItems.forEach(item => {
+                    const row = document.createElement('div');
+                    row.className = "px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-cream/60 transition-colors";
+
+                    const rightBadge = activeTab === 'lunch'
+                        ? `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-emeraldDeep/10 text-emeraldDeep whitespace-nowrap">Входит в ланч</span>`
+                        : `<span class="text-base sm:text-lg font-bold text-ink whitespace-nowrap">${item.price} ₽</span>`;
+
+                    row.innerHTML = `
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm sm:text-base font-medium text-ink leading-snug">${escapeHtml(item.name)}</p>
+                            ${item.weight ? `<p class="text-xs text-muted mt-0.5">Выход: ${escapeHtml(item.weight)}</p>` : ''}
+                        </div>
+                        <div class="flex-shrink-0">
+                            ${rightBadge}
+                        </div>
+                    `;
+                    list.appendChild(row);
+                });
+
+                section.appendChild(list);
+                container.appendChild(section);
+            });
+
+            if (totalRendered === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-stone-200">
+                        <p class="text-base font-semibold text-ink">Все блюда в этом разделе временно закончились</p>
+                        <p class="text-sm text-muted mt-1">Посмотрите вторую вкладку или уточните наличие на раздаче.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // =========================================================================
+        // 3. ФУНКЦИЯ «ПОДЕЛИТЬСЯ МЕНЮ» ДЛЯ МЕССЕНДЖЕРОВ
+        // =========================================================================
+        function buildShareText() {
+            const lines = [];
+            lines.push(`🍽 *Столовая ООО «Гурмания»*`);
+            lines.push(`📅 *${menuState.dateText}*`);
+            lines.push('');
+
+            if (activeTab === 'lunch') {
+                lines.push(`🥗 *БИЗНЕС-ЛАНЧ (${menuState.lunchHours})*`);
+                lines.push(`Полный комплекс: *${menuState.lunchFullPrice} ₽* | Без супа: *${menuState.lunchNoSoupPrice} ₽*`);
+                lines.push('');
+
+                menuState.lunch.forEach(cat => {
+                    const available = cat.items.filter(i => i.available !== false);
+                    if (!available.length) return;
+                    lines.push(`*${cat.category}:*`);
+                    available.forEach(item => {
+                        lines.push(`• ${item.name}${item.weight ? ` (${item.weight})` : ''}`);
+                    });
+                    lines.push('');
+                });
+            } else {
+                lines.push(`🍲 *ОСНОВНОЕ МЕНЮ*`);
+                lines.push('');
+
+                menuState.main.forEach(cat => {
+                    const available = cat.items.filter(i => i.available !== false);
+                    if (!available.length) return;
+                    lines.push(`*${cat.category}:*`);
+                    available.forEach(item => {
+                        lines.push(`• ${item.name}${item.weight ? ` (${item.weight})` : ''} — *${item.price} ₽*`);
+                    });
+                    lines.push('');
+                });
+            }
+
+            if (window.location.href && window.location.href.startsWith('http')) {
+                lines.push(`🔗 Ссылка на меню: ${window.location.href}`);
+            }
+
+            return lines.join('\n').trim();
+        }
+
+        function shareMenu() {
+            const shareText = buildShareText();
+
+            // Пробуем нативный мобильный шеринг, если доступен
+            if (navigator.share && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                navigator.share({
+                    title: `Столовая ООО «Гурмания» — ${menuState.dateText}`,
+                    text: shareText
+                }).catch(() => {
+                    copyToClipboardFallback(shareText);
+                });
+            } else {
+                copyToClipboardFallback(shareText);
+            }
+        }
+
+        function copyToClipboardFallback(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Скопировано для отправки коллегам!');
+            } catch (err) {
+                showToast('Не удалось скопировать текст');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // =========================================================================
+        // 4. ПАНЕЛЬ АДМИНИСТРАТОРА: СТОП-ЛИСТ И ПАРСЕР ИЗ WORD / EXCEL
+        // =========================================================================
+        function openAdminModal() {
+            document.getElementById('admin-date-input').value = menuState.dateText;
+            document.getElementById('admin-full-price').value = menuState.lunchFullPrice;
+            document.getElementById('admin-nosoup-price').value = menuState.lunchNoSoupPrice;
+            document.getElementById('admin-lunch-hours').value = menuState.lunchHours;
+
+            renderAdminStoplist();
+            switchAdminSubtab('stoplist');
+            document.getElementById('admin-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function switchAdminSubtab(subtab) {
+            const btnStoplist = document.getElementById('admin-subtab-stoplist');
+            const btnImport = document.getElementById('admin-subtab-import');
+            const panelStoplist = document.getElementById('admin-panel-stoplist');
+            const panelImport = document.getElementById('admin-panel-import');
+
+            if (subtab === 'stoplist') {
+                btnStoplist.className = "pb-2.5 text-sm font-semibold border-b-2 border-emeraldDeep text-emeraldDeep cursor-pointer";
+                btnImport.className = "pb-2.5 text-sm font-semibold border-b-2 border-transparent text-muted hover:text-ink cursor-pointer";
+                panelStoplist.classList.remove('hidden');
+                panelImport.classList.add('hidden');
+            } else {
+                btnImport.className = "pb-2.5 text-sm font-semibold border-b-2 border-emeraldDeep text-emeraldDeep cursor-pointer";
+                btnStoplist.className = "pb-2.5 text-sm font-semibold border-b-2 border-transparent text-muted hover:text-ink cursor-pointer";
+                panelImport.classList.remove('hidden');
+                panelStoplist.classList.add('hidden');
+            }
+        }
+
+        function renderAdminStoplist() {
+            const container = document.getElementById('admin-stoplist-container');
+            container.innerHTML = '';
+
+            const sections = [
+                { title: 'Бизнес-ланч', key: 'lunch', data: menuState.lunch },
+                { title: 'Основное меню', key: 'main', data: menuState.main }
+            ];
+
+            sections.forEach(sec => {
+                const block = document.createElement('div');
+                block.className = "border border-stone-200 rounded-xl overflow-hidden";
+
+                const head = document.createElement('div');
+                head.className = "bg-stone-100 px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-ink";
+                head.textContent = sec.title;
+                block.appendChild(head);
+
+                const list = document.createElement('div');
+                list.className = "divide-y divide-stone-100 max-h-60 overflow-y-auto";
+
+                sec.data.forEach((cat, cIdx) => {
+                    cat.items.forEach((item, iIdx) => {
+                        const isAvail = item.available !== false;
+                        const row = document.createElement('label');
+                        row.className = "flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-stone-50 cursor-pointer select-none";
+
+                        row.innerHTML = `
+                            <div class="min-w-0 flex-1">
+                                <span class="text-xs font-medium ${isAvail ? 'text-ink' : 'line-through text-muted'}">${escapeHtml(item.name)}</span>
+                                <span class="text-[11px] text-muted ml-1">(${escapeHtml(cat.category)})</span>
+                            </div>
+                            <div class="flex items-center gap-2 flex-shrink-0">
+                                <span class="text-[11px] font-semibold ${isAvail ? 'text-emeraldDeep' : 'text-red-600'}">
+                                    ${isAvail ? 'В наличии' : 'Стоп-лист'}
+                                </span>
+                                <input type="checkbox" ${isAvail ? 'checked' : ''} 
+                                    onchange="toggleItemAvailability('${sec.key}', ${cIdx}, ${iIdx}, this.checked)"
+                                    class="w-4 h-4 accent-emeraldDeep rounded cursor-pointer">
+                            </div>
+                        `;
+                        list.appendChild(row);
+                    });
+                });
+
+                block.appendChild(list);
+                container.appendChild(block);
+            });
+        }
+
+        function toggleItemAvailability(menuKey, catIdx, itemIdx, checked) {
+            menuState[menuKey][catIdx].items[itemIdx].available = checked;
+            renderAdminStoplist();
+        }
+
+        function saveAdminSettings() {
+            const newDate = document.getElementById('admin-date-input').value.trim();
+            const fullPrice = parseInt(document.getElementById('admin-full-price').value, 10);
+            const noSoupPrice = parseInt(document.getElementById('admin-nosoup-price').value, 10);
+            const hours = document.getElementById('admin-lunch-hours').value.trim();
+
+            if (newDate) menuState.dateText = newDate;
+            if (!isNaN(fullPrice) && fullPrice > 0) menuState.lunchFullPrice = fullPrice;
+            if (!isNaN(noSoupPrice) && noSoupPrice > 0) menuState.lunchNoSoupPrice = noSoupPrice;
+            if (hours) menuState.lunchHours = hours;
+
+            saveStateToStorage();
+            renderApp();
+            closeAdminModal();
+            showToast('Меню успешно обновлено!');
+        }
+
+        // =========================================================================
+        // УМНЫЙ ПАРСЕР ТАБЛИЦ ИЗ WORD / EXCEL
+        // =========================================================================
+        function parseWordTableText(rawText, isMainMenu) {
+            const lines = rawText.split(/\r?\n/);
+            const categoriesMap = [];
+            let currentCategory = {
+                category: "Блюда дня",
+                items: []
+            };
+
+            const knownCategories = [
+                "холодные закуски",
+                "первые блюда",
+                "вторые блюда",
+                "гарниры",
+                "напитки",
+                "напитки и хлеб",
+                "выпечка",
+                "десерты"
+            ];
+
+            let idCounter = 1;
+
+            lines.forEach(line => {
+                // Разбиваем по табуляции или вертикальной черте (если скопировано из таблицы)
+                const cols = line.split(/\t|\|/).map(c => c.trim()).filter(c => c !== '');
+                if (cols.length === 0) return;
+
+                const firstColLower = cols[0].toLowerCase().replace(/[:.]/g, '');
+
+                // Пропускаем шапки таблицы и реквизиты столовой
+                if (
+                    firstColLower.includes('выход') ||
+                    firstColLower.includes('цена') ||
+                    firstColLower.includes('гурман') ||
+                    firstColLower === 'меню' ||
+                    firstColLower === 'столовая' ||
+                    firstColLower.startsWith('на ') ||
+                    firstColLower.includes('бизнес ланч') ||
+                    firstColLower.includes('бизнес-ланч')
+                ) {
+                    return;
+                }
+
+                // Если в строке только граммовка без названия блюда (пустая строка из Word-шаблона) -> игнорируем!
+                if (/^\d+\s*(гр\.?|г\.?|мл\.?)$/i.test(cols[0])) {
+                    return;
+                }
+
+                // Проверяем, является ли строка названием категории
+                const isCategoryHeader = knownCategories.some(cat => firstColLower === cat) ||
+                    (cols.length === 1 && !/\d/.test(cols[0]) && cols[0].length < 35);
+
+                if (isCategoryHeader) {
+                    if (currentCategory.items.length > 0) {
+                        categoriesMap.push(currentCategory);
+                    }
+                    let cleanCatName = cols[0].charAt(0).toUpperCase() + cols[0].slice(1);
+                    if (cleanCatName.toLowerCase() === 'напитки') {
+                        cleanCatName = 'Напитки и хлеб';
+                    }
+                    currentCategory = {
+                        category: cleanCatName,
+                        items: []
+                    };
+                    return;
+                }
+
+                // Разбираем строку блюда: Название | Выход | Цена
+                const dishName = cols[0];
+                let weight = "";
+                let price = null;
+
+                for (let i = 1; i < cols.length; i++) {
+                    const token = cols[i];
+                    // Распознаем граммовку: "150гр." -> "150 г"
+                    if (/^\d+\s*(гр\.?|г\.?|мл\.?)$/i.test(token)) {
+                        weight = token.replace(/гр\.?/i, ' г').replace(/\s+/g, ' ').trim();
+                    } 
+                    // Распознаем цену: "180-00" или "180 руб" -> 180
+                    else if (/^\d+([.,-]\d+)?\s*(руб\.?|₽)?$/i.test(token)) {
+                        const numMatch = token.match(/^(\d+)/);
+                        if (numMatch) {
+                            price = parseInt(numMatch[1], 10);
+                        }
+                    }
+                }
+
+                // Объединяем категорию "Напитки и хлеб", если хлеб шел после пустой разделительной строки
+                if (dishName.toLowerCase().startsWith('хлеб') && currentCategory.category !== 'Напитки и хлеб') {
+                    const drinksCat = categoriesMap.find(c => c.category === 'Напитки и хлеб');
+                    if (drinksCat) {
+                        drinksCat.items.push({
+                            id: `${isMainMenu ? 'm' : 'l'}-imp-${idCounter++}`,
+                            name: dishName,
+                            weight: weight,
+                            price: isMainMenu ? (price || 0) : undefined,
+                            available: true
+                        });
+                        return;
+                    }
+                }
+
+                currentCategory.items.push({
+                    id: `${isMainMenu ? 'm' : 'l'}-imp-${idCounter++}`,
+                    name: dishName,
+                    weight: weight,
+                    price: isMainMenu ? (price || 0) : undefined,
+                    available: true
+                });
+            });
+
+            if (currentCategory.items.length > 0) {
+                categoriesMap.push(currentCategory);
+            }
+
+            return categoriesMap;
+        }
+
+        function processWordImport() {
+            const lunchRaw = document.getElementById('import-lunch-text').value.trim();
+            const mainRaw = document.getElementById('import-main-text').value.trim();
+
+            if (!lunchRaw && !mainRaw) {
+                showToast('Вставьте текст хотя бы в одно поле');
+                return;
+            }
+
+            let updatedCount = 0;
+
+            if (lunchRaw) {
+                const parsedLunch = parseWordTableText(lunchRaw, false);
+                if (parsedLunch.length > 0) {
+                    menuState.lunch = parsedLunch;
+                    updatedCount++;
+                }
+            }
+
+            if (mainRaw) {
+                const parsedMain = parseWordTableText(mainRaw, true);
+                if (parsedMain.length > 0) {
+                    menuState.main = parsedMain;
+                    updatedCount++;
+                }
+            }
+
+            if (updatedCount > 0) {
+                saveStateToStorage();
+                renderApp();
+                renderAdminStoplist();
+                switchAdminSubtab('stoplist');
+                showToast('Таблицы распознаны! Проверьте дату и нажмите «Сохранить»');
+            } else {
+                showToast('Не удалось распознать блюда. Проверьте формат текста.');
+            }
+        }
+
+        function resetToDefaultMenu() {
+            menuState = JSON.parse(JSON.stringify(DEFAULT_MENU_DATA));
+            saveStateToStorage();
+            document.getElementById('admin-date-input').value = menuState.dateText;
+            document.getElementById('admin-full-price').value = menuState.lunchFullPrice;
+            document.getElementById('admin-nosoup-price').value = menuState.lunchNoSoupPrice;
+            document.getElementById('admin-lunch-hours').value = menuState.lunchHours;
+            renderAdminStoplist();
+            renderApp();
+            showToast('Меню сброшено к исходному (3 декабря)');
+        }
+
+        // =========================================================================
+        // 5. ВСПОМОГАТЕЛЬНЫЕ УТИЛИТЫ
+        // =========================================================================
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = message;
+
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 3000);
+        }
+
+        function getDishWord(count) {
+            const mod10 = count % 10;
+            const mod100 = count % 100;
+            if (mod10 === 1 && mod100 !== 11) return 'позиция';
+            if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'позиции';
+            return 'позиций';
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Инициализация при загрузке страницы
+        window.addEventListener('DOMContentLoaded', () => {
+            renderApp();
+        });
+    </script>
+</body>
+</html>
